@@ -1138,4 +1138,12 @@ public class ApiController {
         res.put("message", "Profile updated successfully");
         return ResponseEntity.ok(res);
     }
+
+    @GetMapping("/health")
+    public ResponseEntity<Map<String, Object>> healthCheck() {
+        return ResponseEntity.ok(Map.of(
+            "status", "ok",
+            "service", "skillverge-backend"
+        ));
+    }
 }

@@ -173,4 +173,12 @@ class SkillVergeVerificationTests {
             .andExpect(jsonPath("$.updatedGapAnalysis.matchPercentage").value(46))
             .andExpect(jsonPath("$.updatedGapAnalysis.verifiedSkills[0]").value("Java"));
     }
+
+    @Test
+    void healthEndpointReturnsOk() throws Exception {
+        mockMvc.perform(get("/api/health"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("ok"))
+            .andExpect(jsonPath("$.service").value("skillverge-backend"));
+    }
 }

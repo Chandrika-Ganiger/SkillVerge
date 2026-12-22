@@ -79,7 +79,7 @@ SkillVerge separates presentation, domain rules, NLP document parsing, and trans
 ```mermaid
 flowchart LR
     UI["React 18 + Vite 5 SPA<br/>Port 5173<br/>8 Views · Popstate Navigation"]
-    API["Spring Boot 3.4 Orchestrator<br/>Port 8080 · Java 21<br/>16 Endpoints · Scoring Engine"]
+    API["Spring Boot 3.4 Orchestrator<br/>Port 8080 · Java 21<br/>17 Endpoints · Scoring Engine"]
     AI["FastAPI NLP Microservice<br/>Port 8000 · Python + PyPDF<br/>In-Memory PDF · 15-Skill Regex"]
     DB[("PostgreSQL 16<br/>skillverge_db · Port 5432<br/>20 Normalized Tables")]
 
@@ -191,7 +191,7 @@ SkillVerge/
 ├── README.md
 ├── START_SKILLVERGE.bat             # Windows local multi-service launcher
 ├── docs/images/                     # Architecture diagrams & UI showcase captures
-├── skillverge-frontend/             # React 18 + Vite 5 SPA (:5173)
+├── skillverge-frontend/             # React 18 + Vite 5 SPA (:5173) & vercel.json
 ├── skillverge-backend/              # Java 21 + Spring Boot 3.4 API (:8080) & JUnit 5 suite
 ├── skillverge-ai/                   # Python FastAPI + PyPDF NLP service (:8000) & 5/5 tests
 └── skillverge-database/schema.sql   # 20-table PostgreSQL 16 DDL & reference seeds
@@ -230,7 +230,21 @@ python skillverge-ai/test_ai.py
 </details>
 
 <details>
-<summary><strong>3. 20-Table Database Schema &amp; 20 REST Endpoints</strong></summary>
+<summary><strong>3. Deploying with Vercel &amp; Cloud Hosts</strong></summary>
+
+1. **PostgreSQL 16 + FastAPI (`skillverge-ai`) + Spring Boot (`skillverge-backend`):**
+   - Load [`schema.sql`](skillverge-database/schema.sql) into PostgreSQL 16.
+   - Host `skillverge-ai/` (`uvicorn main:app --host 0.0.0.0 --port $PORT`) and `skillverge-backend/` (`./gradlew bootJar && java -jar build/libs/*.jar`).
+   - Spring Boot automatically binds `$PORT` (`PORT:8080`) and exposes `GET /api/health` for cloud readiness probes.
+2. **React Frontend on Vercel (`skillverge-frontend`):**
+   - Import `Chandrika-Ganiger/SkillVerge` in Vercel with **Project Name** `skillverge` (lowercase) and **Root Directory** `skillverge-frontend`.
+   - [`vercel.json`](skillverge-frontend/vercel.json) configures Vite build output (`dist/`), SPA fallback rewrites, and security headers.
+   - Set **`VITE_API_BASE_URL`** in Vercel Environment Variables to `https://<your-spring-boot-host>/api` and deploy.
+
+</details>
+
+<details>
+<summary><strong>4. 20-Table Database Schema &amp; 21 REST Endpoints</strong></summary>
 
 **PostgreSQL 16 Schema (`skillverge-database/schema.sql`):**
 - **Identity & Auth:** `students`, `student_profiles`, `password_reset_tokens`
@@ -239,8 +253,8 @@ python skillverge-ai/test_ai.py
 - **Gap & Career Portals:** `job_roles` (`4`), `job_skill_requirements`, `job_descriptions`, `skill_gaps`, `skill_gap_analyses`, `job_opportunities` (`12`)
 - **Learning Roadmap:** `learning_resources` (`10`), `learning_roadmaps`, `learning_roadmap_items`
 
-**Spring Boot (`/api` - 16 Routes) & FastAPI (`:8000` - 4 Routes):**
-- Auth & Profile: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `PUT /api/student/{id}/profile`, `GET /api/student/{id}/skills`
+**Spring Boot (`/api` - 17 Routes) & FastAPI (`:8000` - 4 Routes):**
+- Auth, Profile & Health: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `PUT /api/student/{id}/profile`, `GET /api/student/{id}/skills`, `GET /api/health`
 - Resumes & Gaps: `POST /api/resumes/upload/{id}`, `POST /api/jobs/analyze-gap/{id}` (multipart PDF & JSON), `GET /api/jobs/gap-analysis/{id}`
 - Assessments, Jobs & Learning: `GET /api/assessments`, `GET /api/assessments/{id}/questions`, `POST /api/assessments/{id}/submit/{studentId}`, `GET /api/jobs/recommendations/{id}`, `GET /api/learning/roadmap/{id}`, `POST /api/learning/status/{id}`
 - Python NLP: `GET /`, `POST /api/nlp/extract-skills`, `POST /api/nlp/extract-job-requirements`, `POST /api/nlp/compare-resume-job`
