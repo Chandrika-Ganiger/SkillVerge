@@ -1,10 +1,41 @@
-# Mini Project reports / PPTs / archives (excluded per user selection)
+# Environment variables & secret overrides (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Private keys, certificates, keystores & credential files
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pub
+id_rsa*
+id_ed25519*
+*credentials*.json
+*service-account*.json
+*secrets*.json
+*secrets*.yml
+*secrets*.yaml
+secrets/
+
+# Local or production Spring Boot secret overrides
+**/application-local.properties
+**/application-local.yml
+**/application-secret*.properties
+**/application-prod*.properties
+
+# Mini Project reports / PPTs / archives (excluded from code repo)
 Mini_Project/
 *.zip
 *.bak
 *.pdf
 *.docx
 *.pptx
+*.log
 
 # Unused root / scratch helper artifacts
 /package-lock.json
@@ -34,10 +65,7 @@ __pycache__/
 venv/
 .pytest_cache/
 
-# Environment / IDE / OS files
-.env
-.env.*
-!.env.example
+# IDEs & OS metadata
 .idea/
 .vscode/
 *.iml

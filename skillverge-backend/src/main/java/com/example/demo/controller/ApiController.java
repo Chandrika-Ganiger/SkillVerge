@@ -42,6 +42,9 @@ public class ApiController {
     @Value("${skillverge.ai.service.url:http://127.0.0.1:8000}")
     private String aiServiceUrl;
 
+    @Value("${skillverge.security.password-salt:SkillVergeSalt}")
+    private String passwordSalt;
+
     private final RestTemplate restTemplate = new RestTemplate();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -178,11 +181,12 @@ public class ApiController {
         }
     }
 
-    // Helper: Secure SHA-256 Password Hash with Salt
+    // Helper: Secure SHA-256 Password Hash with Configurable Salt
     private String hashPassword(String password) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(("SkillVergeSalt:" + password).getBytes(StandardCharsets.UTF_8));
+            String saltPrefix = (passwordSalt != null && !passwordSalt.isEmpty()) ? passwordSalt : "SkillVergeSalt";
+            byte[] hash = md.digest((saltPrefix + ":" + password).getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             for (byte b : hash) {
                 sb.append(String.format("%02x", b));
