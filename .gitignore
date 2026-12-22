@@ -1,0 +1,43 @@
+# Mini Project reports / PPTs / archives (excluded per user selection)
+Mini_Project/
+*.zip
+*.bak
+*.pdf
+*.docx
+*.pptx
+
+# Unused root / scratch helper artifacts
+/package-lock.json
+/main.py.txt
+skillverge-frontend/build_app.py
+skillverge-frontend/write_app.py
+
+# Node / Vite frontend build & dependencies
+node_modules/
+skillverge-frontend/dist/
+.vite/
+
+# Java / Gradle build & caches
+.gradle/
+build/
+out/
+bin/
+!skillverge-backend/gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Python AI microservice caches & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Environment / IDE / OS files
+.env
+.env.*
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
