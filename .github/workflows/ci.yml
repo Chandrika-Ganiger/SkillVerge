@@ -1,0 +1,82 @@
+name: SkillVerge Full-Stack CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  frontend-build:
+    name: React + Vite Production Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skillverge-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: skillverge-frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  ai-nlp-service:
+    name: Python FastAPI NLP Tests (5/5)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r skillverge-ai/requirements.txt
+      - name: Start FastAPI & Run Integration Suite
+        run: |
+          python -m uvicorn main:app --app-dir skillverge-ai --host 127.0.0.1 --port 8000 &
+          PID=$!
+          sleep 3
+          python skillverge-ai/test_ai.py
+          STATUS=$?
+          kill $PID || true
+          exit $STATUS
+
+  backend-spring-postgres:
+    name: Spring Boot 3.4 + PostgreSQL 16 Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: skillverge_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d skillverge_db"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Initialize PostgreSQL Schema & Seeds
+        env:
+          PGPASSWORD: ci_postgres_password
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          psql -h localhost -U postgres -d skillverge_db -f skillverge-database/schema.sql
+      - name: Run Spring Boot JUnit 5 Verification Suite
+        working-directory: skillverge-backend
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/skillverge_db
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: ci_postgres_password
+        run: |
+          chmod +x gradlew
+          ./gradlew test --no-daemon

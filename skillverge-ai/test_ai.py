@@ -117,9 +117,27 @@ def test_extract_job_requirements():
         reqs = [s['name'] for s in data.get("required_skills", [])]
         print(f"  -> Job Extraction OK: Found {data.get('total_required_skills')} competencies: {reqs}")
 
+def test_negative_lookahead_java_vs_javascript():
+    print("[5/5] Testing Negative-Lookahead Boundary (JavaScript != Java)...")
+    sample_text = "Frontend developer skilled in JavaScript, TypeScript, HTML5, and CSS3."
+    req = urllib.request.Request(
+        f"{BASE_URL}/api/nlp/extract-job-requirements",
+        data=sample_text.encode("utf-8"),
+        headers={"Content-Type": "text/plain"},
+        method="POST"
+    )
+    with urllib.request.urlopen(req) as resp:
+        assert resp.status == 200
+        data = json.loads(resp.read().decode())
+        reqs = [s['name'] for s in data.get("required_skills", [])]
+        assert "JavaScript" in reqs, f"Expected JavaScript in {reqs}"
+        assert "Java" not in reqs, f"False positive Core Java found for JavaScript text: {reqs}"
+        print(f"  -> Boundary Check OK: Matched {reqs} without false Java match")
+
 if __name__ == "__main__":
     test_health()
     test_extract_skills_pdf()
     test_negative_invalid_file()
     test_extract_job_requirements()
-    print("\nALL AI/NLP MICROSERVICE UNIT & INTEGRATION TESTS PASSED (4/4)!")
+    test_negative_lookahead_java_vs_javascript()
+    print("\nALL AI/NLP MICROSERVICE UNIT & INTEGRATION TESTS PASSED (5/5)!")

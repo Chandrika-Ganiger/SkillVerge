@@ -4,53 +4,88 @@
 
 # SkillVerge
 
-### Smart Skill Gap & Career Readiness Platform
+### *From Resume Claims to Verified Proof.*
 
-**Separating resume claims from verified engineering proficiency — backed by PDF NLP, anti-inflation assessments, and assessment-aware job matching.**
+An engineering readiness and career intelligence platform built to eliminate **keyword inflation**, **partial-credit quiz gaming**, and **unstructured hiring noise** across four decoupled microservices.
 
-[![React 18](https://img.shields.io/badge/Frontend-React_18_%2B_Vite_5-61DAFB?style=for-the-badge&logo=react&logoColor=111827)](#architecture)
-[![Java 21 & Spring Boot 3.4](https://img.shields.io/badge/Backend-Java_21_%7C_Spring_Boot_3.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](#architecture)
-[![Python FastAPI & PyPDF](https://img.shields.io/badge/AI_%2F_NLP-FastAPI_%2B_PyPDF-009688?style=for-the-badge&logo=fastapi&logoColor=white)](#architecture)
-[![PostgreSQL 16](https://img.shields.io/badge/Database-PostgreSQL_16_(20_Tables)-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](#database-design)
+<p>
+  <a href="https://github.com/Chandrika-Ganiger/SkillVerge/actions/workflows/ci.yml">
+    <img src="https://github.com/Chandrika-Ganiger/SkillVerge/actions/workflows/ci.yml/badge.svg" alt="SkillVerge Full-Stack CI" />
+  </a>
+  <img src="https://img.shields.io/badge/Frontend-React_18_%2B_Vite_5-61DAFB?style=flat-square&logo=react&logoColor=111827" alt="React 18" />
+  <img src="https://img.shields.io/badge/Backend-Java_21_%7C_Spring_Boot_3.4-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.4" />
+  <img src="https://img.shields.io/badge/NLP_Engine-Python_FastAPI_%2B_PyPDF-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Database-PostgreSQL_16_(20_Tables)-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="MIT License" />
+  </a>
+</p>
 
-[Overview](#why-skillverge) · [Architecture](#architecture) · [Visual Walkthrough](#visual-product-walkthrough) · [Scoring Engine](#core-verification--scoring-engine) · [Quickstart](#quickstart) · [API & Schema](#database-design)
+<p>
+  <a href="#the-engineering-thesis">Engineering Thesis</a> ·
+  <a href="#system-architecture">Architecture</a> ·
+  <a href="#product-storyboard">Product Storyboard</a> ·
+  <a href="#architecture-decisions--tradeoffs">Design Decisions</a> ·
+  <a href="#automated-quality--ci">Tests & CI</a> ·
+  <a href="#quickstart">Quickstart</a>
+</p>
+
+</div>
+
+---
+
+## Executive Snapshot
+
+| System Pillar | Engineered Behavior | Verified Proof in Repo |
+|---|---|---|
+| **Claim ≠ Proof Ledger** | Distinguishes `is_resume_claimed` from `last_assessed_at` proof | [`StudentSkill.java`](skillverge-backend/src/main/java/com/example/demo/model/StudentSkill.java) · [`SkillGapAnalysis`](#weighted-gap--scoring-math) |
+| **100% Anti-Cheat Grading** | Partial quiz scores earn **`+0%`**; `correctOption` hidden on `GET` | [`SkillVergeVerificationTests.java`](skillverge-backend/src/test/java/com/example/demo/SkillVergeVerificationTests.java) |
+| **In-Memory PDF NLP** | Stateless `PyPDF` byte parsing + negative-lookahead regex (`\bjava\b(?!script)`) | [`main.py`](skillverge-ai/main.py) · [`test_ai.py`](skillverge-ai/test_ai.py) (`5/5`) |
+| **Normalized 3NF Schema** | `20` tables, `63` tiered MCQs, `12` portals, `CHECK (0..100)` guards | [`schema.sql`](skillverge-database/schema.sql) |
 
 <br />
 
-<img src="docs/images/overview-dashboard.png" alt="SkillVerge Student Career Readiness Overview" width="92%" />
-
+<div align="center">
+  <img src="docs/images/overview-dashboard.png" alt="SkillVerge Career Readiness Overview Dashboard" width="94%" />
+  <br />
+  <sub><b>Live Readiness Dashboard:</b> Real-time telemetry computed strictly from uploaded resumes and verified database assessments — initialized at a clean <code>0%</code> baseline for new accounts.</sub>
 </div>
 
 ---
 
-## Why SkillVerge?
+## The Engineering Thesis
 
-Conventional placement portals match resume text against job keywords at face value — equating a buzzword typed once on a CV with real hands-on skill.
+> **Why do entry-level applicants still fail technical rounds after getting "90% Resume Match" on generic portals?**  
+> Because naive ATS scanners equate *mentioning a keyword* with *proven skill*.
 
-| Traditional Portal Gap | SkillVerge Solution |
-|---|---|
-| **Claims Treated as Proof** — Listing `"Java"` assumes proficiency | Separates `is_resume_claimed` from `last_assessed_at` verified skills |
-| **Partial-Credit Quiz Inflation** — Guessing half a test boosts readiness | Enforces **100% pass accuracy** (`+8%` quiz / `+5%` module check; `0%` partial) |
-| **Prefilled Vanity Metrics** — New users see synthetic dashboards | **Zero-baseline start** (`0%`), gated Gap & Job tabs until resume upload, auto-pruned at `>= 80%` |
-| **Unstructured Job Posts** — Hard to scan degree, branch & mode cutoffs | Structured cards separating **Courses, Branches, CGPA, City, Work Mode & Apply By** |
+Consider a real candidate whose PDF resume mentions **"JavaScript, HTML5, CSS3, SQL"** — without ever having solved an OOP/Java or backend quiz:
+
+```text
+Naive Keyword ATS                             SkillVerge Verification Engine
+─────────────────────────                     ─────────────────────────────────────────
+• Matches "Java" inside "JavaScript"  ❌      • \bjava\b(?!script) skips false match  ✓
+• Marks SQL & JS as 100% proficient   ❌      • Flags JS as Claimed (0.65 weight only) ✓
+• Bumps score on 3/5 guessed quiz     ❌      • 3/5 returns feedback + +0% gain        ✓
+• Shows generic prefilled charts      ❌      • Gates Jobs & Gaps until PDF upload     ✓
+```
 
 ---
 
-## Architecture
+## System Architecture
 
-SkillVerge runs as a decoupled four-tier architecture isolating browser views, scoring orchestration, in-memory PDF NLP extraction, and normalized relational persistence:
+SkillVerge separates presentation, domain rules, NLP document parsing, and transactional persistence across four independently deployable tiers:
 
 <div align="center">
-  <img src="docs/images/architecture.png" alt="SkillVerge Four-Tier System Architecture" width="92%" />
+  <img src="docs/images/architecture.png" alt="SkillVerge Four-Tier Architecture Diagram" width="94%" />
 </div>
 
 <details>
-<summary><strong>View Service Topology & Request Flow (Mermaid Diagram)</strong></summary>
+<summary><strong>Explore Interactive Service Topology (Mermaid)</strong></summary>
 
 ```mermaid
 flowchart LR
     UI["React 18 + Vite 5 SPA<br/>Port 5173<br/>8 Views · Popstate Navigation"]
-    API["Spring Boot 3.4 REST API<br/>Port 8080 · Java 21<br/>16 Endpoints · Weighted Scoring"]
+    API["Spring Boot 3.4 Orchestrator<br/>Port 8080 · Java 21<br/>16 Endpoints · Scoring Engine"]
     AI["FastAPI NLP Microservice<br/>Port 8000 · Python + PyPDF<br/>In-Memory PDF · 15-Skill Regex"]
     DB[("PostgreSQL 16<br/>skillverge_db · Port 5432<br/>20 Normalized Tables")]
 
@@ -63,206 +98,157 @@ flowchart LR
 
 ---
 
-## Visual Product Walkthrough
+## Product Storyboard
 
-### 1. In-Memory PDF Resume Parsing & Target JD Comparison
-Upload a PDF resume or paste text alongside any target job description. The Python FastAPI service decodes PDF bytes strictly in memory (`PyPDF`), runs 15 word-boundary regex matchers (including negative lookaheads like `\bjava\b(?!script)`), and records extracted skills strictly as **claims awaiting proof**.
-
-<div align="center">
-  <img src="docs/images/resume-jd-analysis.png" alt="Resume PDF NLP Extraction and Target JD Comparison" width="90%" />
-</div>
-
----
-
-### 2. Assessment-Aware Skill Gap Analysis
-Compares the target role against the student's live skill ledger, weighting proven skills higher than unverified resume claims and splitting deficits into **Priority 1 (Missing Skills to Learn First)** and **Priority 2 (Resume Claims to Verify)** alongside a concise assessment summary.
-
-<div align="center">
-  <img src="docs/images/skill-gap-analysis.png" alt="Smart Skill Gap Analysis Matrix and Priority Breakdown" width="90%" />
-</div>
-
----
-
-### 3. Anti-Gaming Scoring & 100%-Pass Skill Verification
-Topic assessments cover 4 domains (`Java & OOP`, `SQL & Relational Databases`, `Web & REST APIs`, `Spring Boot & APIs`) across **63 difficulty-tiered MCQs** (`Beginner`, `Intermediate`, `Advanced`). Answer keys are stripped on `GET`, and scores increase **only when 100% of active questions are solved accurately**.
-
-<div align="center">
-  <img src="docs/images/scoring-pipeline.png" alt="Anti-Gaming Skill Verification Pipeline" width="90%" />
-  <br /><br />
-  <img src="docs/images/assessment-verified.png" alt="Strict 100% Pass Skill Mastery Verification" width="90%" />
-</div>
-
----
-
-### 4. Structured Career Portals, Eligibility & Work-Mode Filtering
-Matches verified skill fit against 12 curated official career portals with filters for **Location** and **Work Mode** (`Remote`, `Hybrid`, `Online`, `On-Site`), displaying clean **Courses, Branches, CGPA / %, Apply By, Official Contact Copy, and direct Apply links**.
-
-<div align="center">
-  <img src="docs/images/job-recommendations.png" alt="Job Recommendations with Structured Eligibility and Filters" width="90%" />
-</div>
-
----
-
-### 5. Prioritized Learning Path & Live Progress Ledger
-Curated study queues order critical missing skills first with free student resources (`GeeksforGeeks`, `SQLBolt`, `freeCodeCamp`, `React.dev`, `Learn Git Branching`, `takeUforward`). Passing interactive 3-question checks adds `+5%` verified mastery, refreshes gap/job scores automatically, and prunes mastered topics once readiness hits `>= 80%`.
+### 1. In-Memory PDF Parsing & Weighted Gap Matrix
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="docs/images/learning-path.png" alt="Personalized Learning Path" />
-      <br /><sub><b>Personalized Learning Path & Priority Queue</b></sub>
+    <td width="50%" valign="top">
+      <img src="docs/images/resume-jd-analysis.png" alt="PDF Resume Extraction and JD Input" />
+      <p><strong>Step 1 — Resume &amp; JD Extraction</strong><br />
+      Uploads stream directly as bytes to Python FastAPI (<code>PyPDF</code>), extracting skills without touching Java disk storage and persisting unverified claims in PostgreSQL.</p>
     </td>
-    <td width="50%" align="center">
-      <img src="docs/images/learning-progress.png" alt="Verified Skill & Learning Progress Ledger" />
-      <br /><sub><b>Live Verified Progress Tracker</b></sub>
+    <td width="50%" valign="top">
+      <img src="docs/images/skill-gap-analysis.png" alt="Weighted Smart Skill Gap Analysis" />
+      <p><strong>Step 2 — Prioritized Gap Matrix</strong><br />
+      Splits deficits cleanly into <code>Priority 1</code> missing requirements and <code>Priority 2</code> unverified resume claims alongside an actionable points-wise assessment summary.</p>
     </td>
   </tr>
 </table>
 
 ---
 
-## Core Verification & Scoring Engine
+### 2. Anti-Gaming Scoring & Strict `100%` Quiz Verification
 
-Every calculation runs server-side inside [`ApiController.java`](skillverge-backend/src/main/java/com/example/demo/controller/ApiController.java):
+<div align="center">
+  <img src="docs/images/scoring-pipeline.png" alt="Anti-Gaming Skill Verification Pipeline" width="92%" />
+  <br /><br />
+  <img src="docs/images/assessment-verified.png" alt="Strict 100% Pass Skill Mastery Verification" width="92%" />
+</div>
 
-- **Skill Gap Weighting:**
-  - Verified skill (`last_assessed_at != NULL`): `min(1.00, 0.90 + max(0, level - 50) * 0.005)`
-  - Unverified resume claim (`is_resume_claimed == TRUE` only): `0.65`
-  - Missing skill: `0.00`
-- **Job Compatibility (`28%–98%`):** Aggregates verified (`0.85–1.00`) and claimed (`0.60`) skill fit plus target role alignment (`+8%`) and preferred city match (`+4%`).
-- **Security Controls:** Salted SHA-256 credentials with configurable `SKILLVERGE_PASSWORD_SALT`, masked `correctOption` on `GET`, mixed alphanumeric password validation, and hidden secrets via [`.gitignore`](.gitignore).
+#### Weighted Gap & Scoring Math
+Implemented server-side in [`ApiController.java`](skillverge-backend/src/main/java/com/example/demo/controller/ApiController.java):
+
+- **Skill Readiness Weight:** `w(skill) = min(1.00, 0.90 + max(0, level - 50) * 0.005)` when `last_assessed_at != NULL`; unverified claims receive `0.65`; absent skills receive `0.00`.
+- **Zero-Inflation Pass Rule:** `GET /api/assessments/{id}/questions` strips `correctOption` and `explanation` fields. Only `100%` accuracy increments `demonstrated_level` (`+8%` per verified quiz skill; `+5%` per 3-question Learning Path module check) and triggers immediate gap recalculation.
+- **Job Compatibility (`28%–98%`):** Combines weighted skill overlap (`0.85–1.00` verified vs `0.60` claimed) with target role boost (`+8%`) and preferred city match (`+4%`).
 
 ---
 
-## Repository Structure
+### 3. Career Discovery, Auto-Pruning Roadmap & Progress Ledger
+
+<div align="center">
+  <img src="docs/images/job-recommendations.png" alt="Structured Career Portals and Work-Mode Filters" width="92%" />
+</div>
+
+<br />
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/learning-path.png" alt="Personalized Learning Path" />
+      <p><strong>Prioritized Study Queue &amp; Pruning</strong><br />
+      Maps deficits to curated free tutorials (<code>GeeksforGeeks</code>, <code>SQLBolt</code>, <code>React.dev</code>, <code>freeCodeCamp</code>, <code>Learn Git Branching</code>, <code>takeUforward</code>) and automatically prunes skills once verified mastery reaches <code>&gt;= 80%</code>.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/learning-progress.png" alt="Live Skill and Learning Progress Ledger" />
+      <p><strong>Auditable Progress Telemetry</strong><br />
+      Tracks verified readiness growth, completed practice checks, and per-skill baseline vs. verified level without placeholder demo inflation.</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Architecture Decisions & Tradeoffs
+
+| Engineering Choice | Rationale & Production Perspective |
+|---|---|
+| **FastAPI Microservice vs. Java PDFBox** | Isolates PDF byte parsing and regex NLP inside stateless Python (`uvicorn`), keeping JVM REST threads light and allowing future ML embedding upgrades (`spaCy`/`transformers`) without touching Java code. |
+| **Dual `is_resume_claimed` + `last_assessed_at` State** | A single percentage column hides provenance. Storing claim flag alongside assessment timestamp preserves full auditability for weighted scoring and UI transparency. |
+| **100% All-or-Nothing Mastery Rule** | Linear per-question points encourage brute-force guessing across 3–5 question micro-assessments. All-or-nothing scoring forces conceptual review via explanations while protecting readiness integrity. |
+| **Pre-Upload Feature Gating** | Prevents new accounts from seeing misleading empty/synthetic percentages on Job & Gap screens until a real baseline PDF is ingested. |
+| **Future Production Hardening Roadmap** | Evolve salted SHA-256 -> adaptive `BCryptPasswordEncoder` + stateless JWT route authorization (`studentId` ownership checks), move reset tokens from JSON to SMTP delivery, and split `ApiController.java` / `App.jsx` into `@Service` classes and `src/` component modules. |
+
+---
+
+## Automated Quality & CI
+
+Verified automatically via GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) on every push to `main`:
+
+- **Frontend Production Bundle:** `vite build` transforms `1,583` modules cleanly with environment-configurable `VITE_API_BASE_URL`.
+- **Spring Boot + PostgreSQL 16 Suite ([`SkillVergeVerificationTests.java`](skillverge-backend/src/test/java/com/example/demo/SkillVergeVerificationTests.java)):** Transactional `@SpringBootTest` + `MockMvc` suite testing answer-key omission on `GET`, weak password `400` rejection, pre-resume job gating, `0%` partial vs `+8%` full-pass mastery upgrades, and `+5%` weighted gap lifting (`33%` unverified claim -> `46%` verified match).
+- **Python FastAPI NLP Suite ([`test_ai.py`](skillverge-ai/test_ai.py)):** `5/5` portable checks including an in-memory PDF extractor test, HTTP `400` non-PDF rejection, JD parsing, and negative-lookahead boundary proof (`JavaScript` does not trigger `Java`).
+
+---
+
+## Quickstart & Reference
+
+<details>
+<summary><strong>1. Repository Layout &amp; Security Hygiene</strong></summary>
 
 ```text
 SkillVerge/
-├── .env.example                                   # Safe config & environment template
-├── .gitignore                                     # Blocks secrets, .env*, keys & build artifacts
+├── .github/workflows/ci.yml         # Multi-tier CI (Node, Java/Postgres 16, Python NLP)
+├── .env.example                     # Config template (DB, salt, service URLs)
+├── .gitignore                       # Blocks keys (.pem/.key/.jks), .env*, caches & docs
+├── LICENSE                          # MIT License
 ├── README.md
-├── START_SKILLVERGE.bat                           # One-click Windows multi-tier launcher
-├── docs/images/                                   # Architecture diagrams & UI screenshots
-├── skillverge-frontend/                           # React 18 + Vite 5 client (:5173)
-│   ├── App.jsx                                    # App shell, navigation & 8 UI modules
-│   ├── api.js                                     # Fetch client (VITE_API_BASE_URL)
-│   ├── styles.css
-│   ├── index.html & main.jsx
-│   ├── vite.config.js & package.json
-│   └── public/skillverge-logo.png
-├── skillverge-backend/                            # Java 21 + Spring Boot 3.4 REST API (:8080)
-│   ├── build.gradle & gradlew(.bat)
-│   ├── src/main/resources/application.properties
-│   ├── src/test/java/com/example/demo/
-│   └── src/main/java/com/example/demo/
-│       ├── DemoApplication.java
-│       ├── controller/ApiController.java          # 16 REST routes & scoring math
-│       ├── model/                                 # 12 JPA entities
-│       └── repository/                            # 12 Spring Data JPA repositories
-├── skillverge-ai/                                 # Python FastAPI NLP engine (:8000)
-│   ├── main.py                                    # PyPDF extractor & 15-skill taxonomy
-│   ├── test_ai.py                                 # Portable in-memory PDF test suite
-│   └── requirements.txt
-└── skillverge-database/
-    └── schema.sql                                 # 20 PostgreSQL 16 tables, 63 MCQs & 12 portals
+├── START_SKILLVERGE.bat             # Windows local multi-service launcher
+├── docs/images/                     # Architecture diagrams & UI showcase captures
+├── skillverge-frontend/             # React 18 + Vite 5 SPA (:5173)
+├── skillverge-backend/              # Java 21 + Spring Boot 3.4 API (:8080) & JUnit 5 suite
+├── skillverge-ai/                   # Python FastAPI + PyPDF NLP service (:8000) & 5/5 tests
+└── skillverge-database/schema.sql   # 20-table PostgreSQL 16 DDL & reference seeds
 ```
 
----
+</details>
 
-## Quickstart
+<details>
+<summary><strong>2. Local Setup &amp; Test Commands</strong></summary>
 
-### Prerequisites
-**PostgreSQL 16** (`5432`) · **Java 21+** · **Python 3.10+** · **Node.js 18+**
+**Prerequisites:** PostgreSQL 16 (`5432`) · Java 21+ · Python 3.10+ · Node.js 18+
 
-### 1. Initialize PostgreSQL
 ```bash
+# 1. Initialize PostgreSQL 16 schema & reference data
 createdb -U postgres skillverge_db
 psql -U postgres -d skillverge_db -f skillverge-database/schema.sql
-```
-> See [`.env.example`](.env.example) to configure custom `SPRING_DATASOURCE_*`, `SKILLVERGE_PASSWORD_SALT`, `SKILLVERGE_AI_URL`, or `VITE_API_BASE_URL` values in a gitignored `.env`.
 
-### 2. Start Services
-```bash
-# Terminal 1 — Python FastAPI NLP Microservice (:8000)
+# 2. Start Python NLP Microservice (:8000)
 cd skillverge-ai && pip install -r requirements.txt
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
-# Terminal 2 — Java Spring Boot Backend (:8080)
+# 3. Start Spring Boot REST Backend (:8080)
 cd skillverge-backend && ./gradlew bootRun          # Windows: .\gradlew.bat bootRun
 
-# Terminal 3 — React + Vite Frontend (:5173)
-cd skillverge-frontend && npm install && npm run dev # PowerShell restricted: npm.cmd run dev
+# 4. Start React Vite Frontend (:5173)
+cd skillverge-frontend && npm install && npm run dev # Restricted PowerShell: npm.cmd run dev
 ```
 
-*(On Windows, run **`START_SKILLVERGE.bat`** once PostgreSQL and dependencies are ready to launch all services at `http://localhost:5173/`.)*
-
----
-
-## Database Design
-
-<details>
-<summary><strong>View 20 Normalized Tables in PostgreSQL 16 (schema.sql)</strong></summary>
-
-- **Identity & Auth:** `students`, `student_profiles`, `password_reset_tokens`
-- **Resume & NLP Telemetry:** `resumes`, `skills` (`15` canonical skills), `extracted_skills`, `student_skills`
-- **Assessments (`63` MCQs):** `assessments` (`4` domains), `questions`, `student_assessment_attempts`, `student_assessment_answers`
-- **Gap & Career Matching:** `job_roles` (`4` roles), `job_skill_requirements`, `job_descriptions`, `skill_gaps`, `skill_gap_analyses`, `job_opportunities` (`12` verified portals)
-- **Guided Learning:** `learning_resources` (`10` curated free tutorials), `learning_roadmaps`, `learning_roadmap_items`
-
-</details>
-
----
-
-## API Reference
-
-<details>
-<summary><strong>View Spring Boot Endpoints (16 Routes) & FastAPI NLP Endpoints (4 Routes)</strong></summary>
-
-### Spring Boot Orchestrator (`/api`)
-
-| Method | Endpoint | Responsibility |
-|---|---|---|
-| `POST` | `/api/auth/register` | Register student with alphanumeric check & salted SHA-256 hash |
-| `POST` | `/api/auth/login` | Authenticate by USN or email; returns safe profile DTO |
-| `POST` | `/api/auth/forgot-password` | Generate 24-hour UUID token in `password_reset_tokens` |
-| `POST` | `/api/auth/reset-password` | Validate password rules & update hashed password |
-| `PUT` | `/api/student/{studentId}/profile` | Save Branch, Target Role, Career Interests, and Preferred City |
-| `GET` | `/api/student/{studentId}/skills` | Return resume claims, mastery levels & verification timestamps |
-| `POST` | `/api/resumes/upload/{studentId}` | Forward PDF to FastAPI `:8000`, save `Resume` & unverified claims |
-| `POST` | `/api/jobs/analyze-gap/{studentId}` | Compare Resume vs. JD (multipart PDF & JSON text handlers) |
-| `GET` | `/api/jobs/gap-analysis/{studentId}` | Return latest snapshot recalculated with live verified mastery |
-| `GET` | `/api/assessments` | List the 4 technical assessment suites |
-| `GET` | `/api/assessments/{id}/questions` | Serve difficulty-filtered MCQs with `correctOption` omitted |
-| `POST` | `/api/assessments/{id}/submit/{studentId}` | Grade submission; grants `+8%` mastery strictly on `100%` pass |
-| `GET` | `/api/jobs/recommendations/{studentId}` | Return ranked career portals (gated until resume upload) |
-| `GET` | `/api/learning/roadmap/{studentId}` | Build priority queue (`Priority 1` missing first) & prune `>= 80%` |
-| `POST` | `/api/learning/status/{studentId}` | Record module check pass (`+5%`) & refresh gap compatibility |
-
-### Python FastAPI NLP Service (`http://127.0.0.1:8000`)
-
-| Method | Endpoint | Responsibility |
-|---|---|---|
-| `GET` | `/` | Service health & taxonomy size (`15`) |
-| `POST` | `/api/nlp/extract-skills` | Extract skills & contact email from uploaded PDF bytes |
-| `POST` | `/api/nlp/extract-job-requirements` | Parse required skills from plain text or PDF JD |
-| `POST` | `/api/nlp/compare-resume-job` | Compute resume-vs-JD skill overlap & deficits |
-
-</details>
-
----
-
-## Verification & Automated Tests
-
+**Run Automated Tests:**
 ```bash
-cd skillverge-frontend && npm run build      # Frontend production bundle
-cd skillverge-backend && ./gradlew test       # Spring Boot compile & JUnit context check
-python skillverge-ai/test_ai.py               # FastAPI 4/4 integration suite (port :8000)
+cd skillverge-frontend && npm run build
+cd skillverge-backend && ./gradlew test
+python skillverge-ai/test_ai.py
 ```
 
----
+</details>
 
-## Engineering Tradeoffs & Planned Enhancements
+<details>
+<summary><strong>3. 20-Table Database Schema &amp; 20 REST Endpoints</strong></summary>
 
-- **Security Hardening:** Migrate salted SHA-256 hashing to adaptive `BCryptPasswordEncoder`, emit signed JWT bearer tokens to prevent IDOR across `/api/student/{id}` routes, and deliver password-reset tokens via SMTP instead of HTTP JSON responses.
-- **Modular Refactoring:** Decompose `App.jsx` into feature modules under `src/` and extract typed Spring `@Service` classes + validated DTOs (`@Valid`) out of `ApiController.java`.
-- **Expanded Automated Coverage & Containers:** Add JUnit unit tests for gap weighting/grading edge cases, Vitest/React Testing Library UI suites, and a multi-service `docker-compose.yml`.
+**PostgreSQL 16 Schema (`skillverge-database/schema.sql`):**
+- **Identity & Auth:** `students`, `student_profiles`, `password_reset_tokens`
+- **Resume & Skill Ledger:** `resumes`, `skills` (`15`), `extracted_skills`, `student_skills`
+- **Assessments (`63` MCQs):** `assessments` (`4`), `questions`, `student_assessment_attempts`, `student_assessment_answers`
+- **Gap & Career Portals:** `job_roles` (`4`), `job_skill_requirements`, `job_descriptions`, `skill_gaps`, `skill_gap_analyses`, `job_opportunities` (`12`)
+- **Learning Roadmap:** `learning_resources` (`10`), `learning_roadmaps`, `learning_roadmap_items`
+
+**Spring Boot (`/api` - 16 Routes) & FastAPI (`:8000` - 4 Routes):**
+- Auth & Profile: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `PUT /api/student/{id}/profile`, `GET /api/student/{id}/skills`
+- Resumes & Gaps: `POST /api/resumes/upload/{id}`, `POST /api/jobs/analyze-gap/{id}` (multipart PDF & JSON), `GET /api/jobs/gap-analysis/{id}`
+- Assessments, Jobs & Learning: `GET /api/assessments`, `GET /api/assessments/{id}/questions`, `POST /api/assessments/{id}/submit/{studentId}`, `GET /api/jobs/recommendations/{id}`, `GET /api/learning/roadmap/{id}`, `POST /api/learning/status/{id}`
+- Python NLP: `GET /`, `POST /api/nlp/extract-skills`, `POST /api/nlp/extract-job-requirements`, `POST /api/nlp/compare-resume-job`
+
+</details>
