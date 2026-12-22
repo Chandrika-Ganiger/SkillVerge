@@ -37,6 +37,7 @@ venv/
 # Environment / IDE / OS files
 .env
 .env.*
+!.env.example
 .idea/
 .vscode/
 *.iml
