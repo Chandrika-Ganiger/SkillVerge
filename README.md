@@ -9,16 +9,12 @@
 An engineering readiness and career intelligence platform built to eliminate **keyword inflation**, **partial-credit quiz gaming**, and **unstructured hiring noise** across four decoupled microservices.
 
 <p>
-  <a href="https://github.com/Chandrika-Ganiger/SkillVerge/actions/workflows/ci.yml">
-    <img src="https://github.com/Chandrika-Ganiger/SkillVerge/actions/workflows/ci.yml/badge.svg" alt="SkillVerge Full-Stack CI" />
-  </a>
-  <img src="https://img.shields.io/badge/Frontend-React_18_%2B_Vite_5-61DAFB?style=flat-square&logo=react&logoColor=111827" alt="React 18" />
-  <img src="https://img.shields.io/badge/Backend-Java_21_%7C_Spring_Boot_3.4-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.4" />
-  <img src="https://img.shields.io/badge/NLP_Engine-Python_FastAPI_%2B_PyPDF-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Database-PostgreSQL_16_(20_Tables)-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="MIT License" />
-  </a>
+  <a href="https://github.com/Chandrika-Ganiger/SkillVerge/actions/workflows/ci.yml"><img src="https://github.com/Chandrika-Ganiger/SkillVerge/actions/workflows/ci.yml/badge.svg" alt="SkillVerge Full-Stack CI" /></a>
+  <a href="https://github.com/Chandrika-Ganiger/SkillVerge/tree/main/skillverge-frontend"><img src="https://img.shields.io/badge/Frontend-React_18_%2B_Vite_5-61DAFB?style=flat-square&logo=react&logoColor=111827" alt="React 18" /></a>
+  <a href="https://github.com/Chandrika-Ganiger/SkillVerge/tree/main/skillverge-backend"><img src="https://img.shields.io/badge/Backend-Java_21_%7C_Spring_Boot_3.4-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.4" /></a>
+  <a href="https://github.com/Chandrika-Ganiger/SkillVerge/tree/main/skillverge-ai"><img src="https://img.shields.io/badge/NLP_Engine-Python_FastAPI_%2B_PyPDF-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" /></a>
+  <a href="https://github.com/Chandrika-Ganiger/SkillVerge/blob/main/skillverge-database/schema.sql"><img src="https://img.shields.io/badge/Database-PostgreSQL_16_(20_Tables)-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16" /></a>
+  <a href="https://github.com/Chandrika-Ganiger/SkillVerge/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="MIT License" /></a>
 </p>
 
 <p>
