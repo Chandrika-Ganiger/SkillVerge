@@ -4,6 +4,8 @@
 -- ============================================================================
 
 -- Clean up existing tables if any (in correct reverse dependency order)
+DROP TABLE IF EXISTS skill_gap_analyses CASCADE;
+DROP TABLE IF EXISTS password_reset_tokens CASCADE;
 DROP TABLE IF EXISTS learning_roadmap_items CASCADE;
 DROP TABLE IF EXISTS learning_roadmaps CASCADE;
 DROP TABLE IF EXISTS learning_resources CASCADE;
