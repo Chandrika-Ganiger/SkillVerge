@@ -13,16 +13,44 @@ def test_health():
         data = json.loads(resp.read().decode())
         print(f"  -> Health OK: service={data.get('service')}, taxonomy_count={data.get('taxonomy_count')}")
 
+def build_sample_resume_pdf() -> bytes:
+    """Build a valid minimal single-page PDF in memory so tests stay portable."""
+    stream_text = (
+        b"BT /F1 12 Tf 72 720 Td "
+        b"(Candidate Resume - Skills: Java, Python, SQL, JavaScript, React, Spring Boot, Git, Machine Learning) Tj ET"
+    )
+    objects = [
+        b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        (
+            b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n"
+        ),
+        b"4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+        f"5 0 obj\n<< /Length {len(stream_text)} >>\nstream\n".encode("ascii")
+        + stream_text
+        + b"\nendstream\nendobj\n",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for obj in objects:
+        offsets.append(len(out))
+        out.extend(obj)
+    xref_pos = len(out)
+    out.extend(f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode("ascii"))
+    for off in offsets[1:]:
+        out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    out.extend(
+        f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("ascii")
+    )
+    return bytes(out)
+
+
 def test_extract_skills_pdf():
     print("[2/4] Testing PDF Skill Extraction (Positive Test)...")
-    pdf_path = r"C:\Users\Asus\.gemini\antigravity\brain\f5dfd37d-4223-47f5-9003-a2a6895d274b\.user_uploaded\media_1795680567816_9a6516f4.pdf"
-    if not os.path.exists(pdf_path):
-        print("  -> Test PDF not found, skipping positive PDF test.")
-        return
+    file_bytes = build_sample_resume_pdf()
 
     boundary = "----WebKitFormBoundarySkillVergeTest"
-    with open(pdf_path, "rb") as f:
-        file_bytes = f.read()
 
     prefix = (
         f"--{boundary}\r\n"

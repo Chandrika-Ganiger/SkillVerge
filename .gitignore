@@ -9,6 +9,7 @@ Mini_Project/
 # Unused root / scratch helper artifacts
 /package-lock.json
 /main.py.txt
+/requirements.txt.txt
 skillverge-frontend/build_app.py
 skillverge-frontend/write_app.py
 
