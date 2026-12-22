@@ -27,7 +27,7 @@ An engineering readiness and career intelligence platform built to eliminate **k
   <a href="#product-storyboard">Product Storyboard</a> ·
   <a href="#architecture-decisions--tradeoffs">Design Decisions</a> ·
   <a href="#automated-quality--ci">Tests & CI</a> ·
-  <a href="#quickstart">Quickstart</a>
+  <a href="#quickstart--reference">Quickstart</a>
 </p>
 
 </div>
@@ -36,12 +36,12 @@ An engineering readiness and career intelligence platform built to eliminate **k
 
 ## Executive Snapshot
 
-| System Pillar | Engineered Behavior | Verified Proof in Repo |
+| System Pillar | Engineered Behavior | Verified Proof |
 |---|---|---|
-| **Claim ≠ Proof Ledger** | Distinguishes `is_resume_claimed` from `last_assessed_at` proof | [`StudentSkill.java`](skillverge-backend/src/main/java/com/example/demo/model/StudentSkill.java) · [`SkillGapAnalysis`](#weighted-gap--scoring-math) |
-| **100% Anti-Cheat Grading** | Partial quiz scores earn **`+0%`**; `correctOption` hidden on `GET` | [`SkillVergeVerificationTests.java`](skillverge-backend/src/test/java/com/example/demo/SkillVergeVerificationTests.java) |
-| **In-Memory PDF NLP** | Stateless `PyPDF` byte parsing + negative-lookahead regex (`\bjava\b(?!script)`) | [`main.py`](skillverge-ai/main.py) · [`test_ai.py`](skillverge-ai/test_ai.py) (`5/5`) |
-| **Normalized 3NF Schema** | `20` tables, `63` tiered MCQs, `12` portals, `CHECK (0..100)` guards | [`schema.sql`](skillverge-database/schema.sql) |
+| **Claim vs. Proof Ledger** | Separates `is_resume_claimed` from `last_assessed_at` | [`StudentSkill.java`](skillverge-backend/src/main/java/com/example/demo/model/StudentSkill.java) · [`ApiController.java`](skillverge-backend/src/main/java/com/example/demo/controller/ApiController.java) |
+| **100% Anti-Cheat Grading** | Partial quiz attempts earn **`+0%`**; keys stripped on `GET` | [`SkillVergeVerificationTests.java`](skillverge-backend/src/test/java/com/example/demo/SkillVergeVerificationTests.java) |
+| **In-Memory PDF NLP** | Stateless `PyPDF` parsing + `\bjava\b(?!script)` filter | [`main.py`](skillverge-ai/main.py) · [`test_ai.py`](skillverge-ai/test_ai.py) |
+| **Normalized 3NF Schema** | `20` tables, `63` MCQs, `12` portals, `CHECK (0..100)` | [`schema.sql`](skillverge-database/schema.sql) |
 
 <br />
 
@@ -60,14 +60,12 @@ An engineering readiness and career intelligence platform built to eliminate **k
 
 Consider a real candidate whose PDF resume mentions **"JavaScript, HTML5, CSS3, SQL"** — without ever having solved an OOP/Java or backend quiz:
 
-```text
-Naive Keyword ATS                             SkillVerge Verification Engine
-─────────────────────────                     ─────────────────────────────────────────
-• Matches "Java" inside "JavaScript"  ❌      • \bjava\b(?!script) skips false match  ✓
-• Marks SQL & JS as 100% proficient   ❌      • Flags JS as Claimed (0.65 weight only) ✓
-• Bumps score on 3/5 guessed quiz     ❌      • 3/5 returns feedback + +0% gain        ✓
-• Shows generic prefilled charts      ❌      • Gates Jobs & Gaps until PDF upload     ✓
-```
+| Naive Keyword ATS | SkillVerge Verification Engine |
+|---|---|
+| Matches `"Java"` inside `"JavaScript"` | `\bjava\b(?!script)` rejects the false match |
+| Marks SQL & JS as 100% proficient | Flags JS as **Claimed** (`0.65` weight cap) |
+| Bumps score on 3/5 guessed quiz | `3/5` returns explanations with **`+0%`** gain |
+| Shows generic prefilled charts | Gates Jobs & Gaps until PDF upload |
 
 ---
 
